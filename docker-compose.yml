@@ -1,0 +1,39 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: deinfo-app
+    restart: unless-stopped
+    volumes:
+      - ./.env:/app/.env
+      - ./data:/app/storage/app/public
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    networks:
+      - deinfo-app-network
+
+  db:
+    image: mariadb:latest
+    container_name: deinfo-app-db
+    restart: unless-stopped
+    ports:
+      - "3308:3306"
+    environment:
+      MYSQL_DATABASE: deinfo_app
+      MYSQL_USER: deinfo
+      MYSQL_PASSWORD: secret
+      MYSQL_ROOT_PASSWORD: root
+    volumes:
+      - db-data:/var/lib/mysql
+    networks:
+      - deinfo-app-network
+
+volumes:
+  db-data:
+
+networks:
+  deinfo-app-network:
+    external: true
